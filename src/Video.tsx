@@ -32,7 +32,7 @@ export const McpArchitectureVideo: React.FC<z.infer<typeof mySchema>> = ({
   durationSeq7,
 }) => {
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0d1117' }}>
+    <AbsoluteFill>
       <Sequence from={0} durationInFrames={durationSeq1}>
         <TitleScene title={titleText} subtitle={subtitleText} />
       </Sequence>

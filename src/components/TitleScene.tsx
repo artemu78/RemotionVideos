@@ -25,7 +25,7 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
         justifyContent: 'center',
         alignItems: 'center',
         flexDirection: 'column',
-        backgroundColor: "rgba(0,0,0,0.8)",
+        backgroundColor: "rgba(0,0,0,0.7)",
         backgroundBlendMode: "multiply",
         backgroundImage: `url(${mcpLogo})`,
         backgroundSize: "cover",
@@ -59,15 +59,6 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
         >
           {subtitle}
         </h2>
-        <div style={{
-            marginTop: '40px',
-            fontSize: '30px',
-            color: '#8b949e',
-            opacity: interpolate(frame, [40, 60], [0, 1]),
-            textShadow: '0 0 10px rgba(0,0,0,0.8)',
-        }}>
-           Bird's Eye View для Senior Developer
-        </div>
       </div>
     </AbsoluteFill>
   );

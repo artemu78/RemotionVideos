@@ -17,7 +17,7 @@ export const RemotionRoot: React.FC = () => {
           titleText: 'Model Context Protocol',
           subtitleText: 'Архитектура',
           durationSeq1: 80,
-          durationSeq2: 100,
+          durationSeq2: 300,
           durationSeq3: 200,
           durationSeq4: 300,
           durationSeq5: 80,

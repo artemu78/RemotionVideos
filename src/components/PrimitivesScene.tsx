@@ -108,7 +108,7 @@ export const PrimitivesScene: React.FC = () => {
   const durationPerCard = 50; // Total animation time for one card's examples
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0d1117' }}>
+    <AbsoluteFill>
       <h2 style={{ position: 'absolute', top: 50, width: '100%', textAlign: 'center', color: 'white', fontSize: 48 }}>Возможности Сервера (Primitives)</h2>
       
       <div style={{

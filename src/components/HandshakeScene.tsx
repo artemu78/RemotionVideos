@@ -50,7 +50,7 @@ const Message: React.FC<{
 
 export const HandshakeScene: React.FC = () => {
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0d1117' }}>
+    <AbsoluteFill>
       <h2 style={{ position: 'absolute', top: 50, width: '100%', textAlign: 'center', color: 'white', fontSize: 48 }}>Lifecycle Handshake</h2>
       
       {/* Client Column */}

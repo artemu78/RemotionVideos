@@ -1,25 +1,67 @@
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Sequence } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 
-const TypewriterText: React.FC<{ text: string; delay: number }> = ({ text, delay }) => {
+const HighlightBox: React.FC<{
+  top: number;
+  height: number;
+  text: string;
+  isVisible: boolean;
+  color: string;
+}> = ({ top, height, text, isVisible, color }) => {
   const frame = useCurrentFrame();
-  const charsShown = Math.floor((frame - delay) / 1.5); // Speed of typing
-  const textToShow = text.slice(0, Math.max(0, charsShown));
-  
-  return <>{textToShow}</>;
-};
+  const { fps } = useVideoConfig();
 
-const LoadingDots: React.FC = () => {
-  const frame = useCurrentFrame();
+  // Smooth fade in/out based on isVisible prop
+  // We can't easily use spring transitions based on boolean in simple function component without state,
+  // but we can assume the parent controls the mounting or we just control opacity based on the boolean for simplicity.
+  // Ideally, we map frame ranges in parent. Here we just take opacity 0 or 1 for simplicity or simple CSS transition if we could.
+  // For Remotion, let's just use simple opacity transition if we want, but "isVisible" switch is enough for hard cuts, 
+  // or we can animate 'scale' in parent. 
+  // Let's pass 'progress' (0 to 1) instead of boolean for better control.
   
-  const dot1 = Math.sin(frame / 5) * 10;
-  const dot2 = Math.sin((frame / 5) + 1) * 10;
-  const dot3 = Math.sin((frame / 5) + 2) * 10;
-
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', gap: 10 }}>
-        <div style={{ width: 10, height: 10, backgroundColor: '#c9d1d9', borderRadius: '50%', transform: `translateY(${dot1}px)` }} />
-        <div style={{ width: 10, height: 10, backgroundColor: '#c9d1d9', borderRadius: '50%', transform: `translateY(${dot2}px)` }} />
-        <div style={{ width: 10, height: 10, backgroundColor: '#c9d1d9', borderRadius: '50%', transform: `translateY(${dot3}px)` }} />
+    <div style={{
+        position: 'absolute',
+        top: top,
+        left: 0,
+        right: 0,
+        height: height,
+        border: `3px solid ${color}`,
+        borderRadius: 8,
+        backgroundColor: `${color}10`, // Low opacity fill
+        opacity: isVisible ? 1 : 0,
+        transition: 'opacity 0.3s',
+        pointerEvents: 'none',
+    }}>
+        {/* Tooltip Popup */}
+        <div style={{
+            position: 'absolute',
+            top: -10, // slightly above center
+            right: -20,
+            transform: 'translateX(100%)', // Move to the right side
+            backgroundColor: '#161b22',
+            border: `2px solid ${color}`,
+            borderRadius: 12,
+            padding: '16px 24px',
+            width: 400,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.8)',
+            zIndex: 10,
+        }}>
+             {/* Arrow */}
+             <div style={{
+                position: 'absolute',
+                top: 20,
+                left: -10,
+                width: 0,
+                height: 0,
+                borderTop: '10px solid transparent',
+                borderBottom: '10px solid transparent',
+                borderRight: `10px solid ${color}`,
+             }} />
+             
+            <div style={{ fontSize: 20, color: 'white', fontFamily: 'Inter, sans-serif', lineHeight: 1.4 }}>
+                {text}
+            </div>
+        </div>
     </div>
   );
 };
@@ -28,119 +70,118 @@ export const ToolsDetailScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Timing constants
-  const requestStart = 30;
-  const responseStart = requestStart + 40; // Start sliding in response box
-  const thinkingDuration = 60; // 2 seconds
-  const typingStart = responseStart + 20 + thinkingDuration; // Slide in (20) + thinking (60)
+  const opacity = interpolate(frame, [0, 20], [0, 1]);
+  const slideUp = spring({ frame, fps, config: { damping: 15 } });
+  const y = interpolate(slideUp, [0, 1], [50, 0]);
 
-  // Header Animation
-  const headerOpacity = interpolate(frame, [0, 20], [0, 1]);
-  const headerSlide = spring({ frame, fps, config: { damping: 15 } });
-  const headerY = interpolate(headerSlide, [0, 1], [50, 0]);
+  // Code layout constants
+  const lineHeight = 34; // approx for 22px mono font with 1.5 line-height
+  const codePadding = 40;
 
-  // Request Box Animation (Slide from Left)
-  const reqSlide = spring({ frame: frame - requestStart, fps, config: { damping: 14 } });
-  const reqX = interpolate(reqSlide, [0, 1], [-1500, 60]); // Slide to 60px padding
+  // Highlight Logic
+  // 1. Name: Frame 80 - 150
+  // 2. Desc: Frame 150 - 220
+  // 3. Schema: Frame 220 - 300
+  
+  const showName = frame >= 80 && frame < 150;
+  const showDesc = frame >= 150 && frame < 220;
+  const showSchema = frame >= 220;
 
-  // Response Box Animation (Slide from Right)
-  const resSlide = spring({ frame: frame - responseStart, fps, config: { damping: 14 } });
-  const resX = interpolate(resSlide, [0, 1], [2000, 1920 - 60 - (1920 * 0.75)]); // Slide to right side padding
+  // Calculate opacities for smoother transitions
+  const nameOpacity = interpolate(frame, [80, 90, 140, 150], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
+  const descOpacity = interpolate(frame, [150, 160, 210, 220], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
+  const schemaOpacity = interpolate(frame, [220, 230], [0, 1], { extrapolateRight: 'clamp' });
 
-  const requestJson = `{
-  "jsonrpc": "2.0",
-  "method": "tools/call",
-  "params": {
-    "name": "get_weather",
-    "arguments": {
-      "city": "Moscow",
-      "date": "2026-01-28"
-    }
-  },
-  "id": 1
-}`;
 
-  const responseJson = `{
-  "jsonrpc": "2.0",
-  "result": {
-    "content": [{
-      "type": "text",
-      "text": "Temp: -5°C, Snowing"
-    }],
-    "isError": false
-  },
-  "id": 1
-}`;
+  const codeLines = [
+    `{`,
+    `  "name": "get_weather",`,
+    `  "description": "Получить погоду в городе",`,
+    `  "inputSchema": {`,
+    `    "type": "object",`,
+    `    "properties": {`,
+    `      "city": { "type": "string" },`,
+    `      "unit": { "enum": ["c", "f"] }`,
+    `    },`,
+    `    "required": ["city"]`,
+    `  }`,
+    `}`
+  ];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0d1117', padding: 0 }}>
-        {/* Header Section */}
-        <div style={{ 
-            opacity: headerOpacity, 
-            transform: `translateY(${headerY}px)`, 
-            padding: '40px 60px',
-            display: 'flex', 
-            alignItems: 'center' 
-        }}>
-            <span style={{ fontSize: 80, marginRight: 30 }}>🛠️</span>
-            <div>
-                <h2 style={{ fontSize: 60, color: '#d29922', margin: 0 }}>Tools: Execution Flow</h2>
+    <AbsoluteFill style={{ padding: 60 }}>
+        <div style={{ opacity, transform: `translateY(${y}px)` }}>
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 30 }}>
+                <span style={{ fontSize: 80, marginRight: 30 }}>🛠️</span>
+                <div>
+                    <h2 style={{ fontSize: 60, color: '#d29922', margin: 0 }}>Tools: Описание Инструмента</h2>
+                    <p style={{ fontSize: 28, color: '#8b949e', margin: '10px 0 0 0', lineHeight: 1.4 }}>
+                        Сервер передает список инструментов (JSON).<br/>
+                        Это контракт для модели.
+                    </p>
+                </div>
             </div>
-        </div>
 
-        {/* Request Box */}
-        <div style={{
-            position: 'absolute',
-            top: 200,
-            left: reqX,
-            width: '75%',
-            backgroundColor: '#161b22',
-            border: '2px solid #79c0ff',
-            borderRadius: 16,
-            overflow: 'hidden',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-        }}>
-             <div style={{ 
-                 backgroundColor: '#79c0ff30', 
-                 padding: '10px 20px', 
-                 color: '#79c0ff', 
-                 fontWeight: 'bold', 
-                 borderBottom: '1px solid #79c0ff50' 
+            {/* Code Block */}
+            <div style={{
+                position: 'relative', // For absolute highlights
+                width: 1000, // Fixed width to ensure popups fit on screen
             }}>
-                MCP Client Request
-            </div>
-            <div style={{ padding: 20, fontFamily: 'JetBrains Mono', fontSize: 24, color: '#c9d1d9', whiteSpace: 'pre' }}>
-                {requestJson}
-            </div>
-        </div>
+                <div style={{
+                    backgroundColor: '#161b22',
+                    border: '1px solid #30363d',
+                    borderRadius: 16,
+                    padding: codePadding,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+                    fontFamily: 'JetBrains Mono', 
+                    fontSize: 22, 
+                    color: '#c9d1d9', 
+                    lineHeight: `${lineHeight}px`,
+                    whiteSpace: 'pre'
+                }}>
+                    {codeLines.map((line, i) => (
+                        <div key={i}>{line}</div>
+                    ))}
+                </div>
 
-        {/* Response Box */}
-        <div style={{
-            position: 'absolute',
-            top: 550, // Below the request box
-            left: resX,
-            width: '75%',
-            backgroundColor: '#161b22',
-            border: '2px solid #7ee787',
-            borderRadius: 16,
-            overflow: 'hidden',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-        }}>
-             <div style={{ 
-                 backgroundColor: '#7ee78730', 
-                 padding: '10px 20px', 
-                 color: '#7ee787', 
-                 fontWeight: 'bold', 
-                 borderBottom: '1px solid #7ee78750' 
-            }}>
-                MCP Server Response
-            </div>
-            <div style={{ padding: 20, fontFamily: 'JetBrains Mono', fontSize: 24, color: '#c9d1d9', whiteSpace: 'pre', minHeight: 250 }}>
-                {frame > typingStart ? (
-                    <TypewriterText text={responseJson} delay={typingStart} />
-                ) : (
-                    <LoadingDots />
-                )}
+                {/* Highlights Layer */}
+                <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', padding: codePadding, pointerEvents: 'none' }}>
+                    
+                    {/* Name Highlight (Line 1) */}
+                    <div style={{ opacity: nameOpacity }}>
+                        <HighlightBox 
+                            top={1 * lineHeight} 
+                            height={lineHeight} 
+                            text="Идентификатор инструмента. Виден пользователю в логах и UI приложения." 
+                            isVisible={true} 
+                            color="#d29922" 
+                        />
+                    </div>
+
+                    {/* Description Highlight (Line 2) */}
+                    <div style={{ opacity: descOpacity }}>
+                        <HighlightBox 
+                            top={2 * lineHeight} 
+                            height={lineHeight} 
+                            text="ВАЖНО: По этому описанию модель принимает решение, когда и зачем вызывать этот инструмент." 
+                            isVisible={true} 
+                            color="#d29922" 
+                        />
+                    </div>
+
+                    {/* Schema Highlight (Lines 3-10) */}
+                    <div style={{ opacity: schemaOpacity }}>
+                        <HighlightBox 
+                            top={3 * lineHeight} 
+                            height={8 * lineHeight} 
+                            text="Строгая схема параметров (JSON Schema). Модель гарантированно сформирует запрос в этом формате." 
+                            isVisible={true} 
+                            color="#d29922" 
+                        />
+                    </div>
+
+                </div>
             </div>
         </div>
     </AbsoluteFill>
