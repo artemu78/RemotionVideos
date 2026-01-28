@@ -19,7 +19,7 @@ export const RemotionRoot: React.FC = () => {
           durationSeq1: 80,
           durationSeq2: 100,
           durationSeq3: 200,
-          durationSeq4: 100,
+          durationSeq4: 300,
           durationSeq5: 80,
           durationSeq6: 80,
           durationSeq7: 80,
