@@ -1,4 +1,5 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Img, staticFile } from 'remotion';
+import mcpLogo from '../assets/mcp_logo.jpeg';
 
 export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ title, subtitle }) => {
   const frame = useCurrentFrame();
@@ -14,7 +15,9 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
 
   const opacity = interpolate(frame, [0, 20], [0, 1]);
   const scale = interpolate(entrance, [0, 1], [0.8, 1]);
-  const bgOpacity = interpolate(frame, [0, 30], [0, 0.4]);
+  
+  // Static background logo opacity
+  const logoOpacity = 0.5;
 
   return (
     <AbsoluteFill
@@ -22,19 +25,15 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
         justifyContent: 'center',
         alignItems: 'center',
         flexDirection: 'column',
+        backgroundColor: "rgba(0,0,0,0.8)",
+        backgroundBlendMode: "multiply",
+        backgroundImage: `url(${mcpLogo})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
-      <AbsoluteFill>
-        <Img 
-          src={staticFile('backgrounds/intro_bg.svg')} 
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: bgOpacity,
-          }}
-        />
-      </AbsoluteFill>
+
+      {/* Content Layer */}
       <div style={{ zIndex: 1, textAlign: 'center' }}>
         <h1
           style={{
@@ -44,6 +43,7 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
             opacity,
             transform: `scale(${scale})`,
             margin: 0,
+            textShadow: '0 0 20px rgba(0,0,0,0.8)',
           }}
         >
           {title}
@@ -54,6 +54,7 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
             color: '#c9d1d9',
             opacity: interpolate(frame, [20, 40], [0, 1]),
             marginTop: '20px',
+            textShadow: '0 0 15px rgba(0,0,0,0.8)',
           }}
         >
           {subtitle}
@@ -63,6 +64,7 @@ export const TitleScene: React.FC<{ title: string; subtitle: string }> = ({ titl
             fontSize: '30px',
             color: '#8b949e',
             opacity: interpolate(frame, [40, 60], [0, 1]),
+            textShadow: '0 0 10px rgba(0,0,0,0.8)',
         }}>
            Bird's Eye View для Senior Developer
         </div>

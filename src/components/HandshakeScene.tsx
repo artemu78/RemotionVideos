@@ -1,11 +1,12 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing } from 'remotion';
 
 const Message: React.FC<{
-  text: string;
+  title: string;
+  description: string;
   direction: 'right' | 'left';
   startTime: number;
   y: number;
-}> = ({ text, direction, startTime, y }) => {
+}> = ({ title, description, direction, startTime, y }) => {
   const frame = useCurrentFrame();
   const progress = interpolate(frame, [startTime, startTime + 40], [0, 1], {
     extrapolateLeft: 'clamp',
@@ -29,17 +30,20 @@ const Message: React.FC<{
         left: currentX,
         transform: 'translate(-50%, -50%)',
         backgroundColor: direction === 'right' ? '#1f6feb' : '#238636',
-        padding: '16px 32px',
+        padding: '24px 40px',
         borderRadius: 24,
         color: 'white',
-        fontSize: 28,
-        fontFamily: 'JetBrains Mono',
+        width: 600,
         opacity,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
         zIndex: 100,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8
       }}
     >
-      {text}
+      <div style={{ fontSize: 32, fontWeight: 'bold', fontFamily: 'JetBrains Mono' }}>{title}</div>
+      <div style={{ fontSize: 22, opacity: 0.9, lineHeight: 1.4 }}>{description}</div>
     </div>
   );
 };
@@ -60,9 +64,27 @@ export const HandshakeScene: React.FC = () => {
       </div>
 
       {/* Messages */}
-      <Message text="initialize (ver, caps)" direction="right" startTime={30} y={300} />
-      <Message text="result (ver, caps)" direction="left" startTime={90} y={450} />
-      <Message text="initialized" direction="right" startTime={150} y={600} />
+      <Message 
+        title="initialize" 
+        description="Привет! Давай договоримся: я использую протокол v1.0, вот мои возможности (capabilities)." 
+        direction="right" 
+        startTime={30} 
+        y={300} 
+      />
+      <Message 
+        title="result" 
+        description="Принято! Я тоже на v1.0. А вот мои инструменты, ресурсы и промпты, которые ты можешь использовать." 
+        direction="left" 
+        startTime={90} 
+        y={480} 
+      />
+      <Message 
+        title="initialized" 
+        description="Отлично, связь установлена. Начинаю работу с твоими данными!" 
+        direction="right" 
+        startTime={150} 
+        y={660} 
+      />
 
       <div style={{
           position: 'absolute',
@@ -73,7 +95,7 @@ export const HandshakeScene: React.FC = () => {
           fontSize: 24,
           opacity: 0.8
       }}>
-          JSON-RPC 2.0
+          Negotiation via JSON-RPC 2.0
       </div>
     </AbsoluteFill>
   );
