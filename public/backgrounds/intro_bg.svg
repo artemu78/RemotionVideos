@@ -1,0 +1,24 @@
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="smallGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1f6feb" stroke-width="0.5" opacity="0.1"/>
+    </pattern>
+    <pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" fill="url(#smallGrid)"/>
+      <path d="M 200 0 L 0 0 0 200" fill="none" stroke="#1f6feb" stroke-width="1" opacity="0.2"/>
+    </pattern>
+    <radialGradient id="grad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:#1f6feb;stop-opacity:0.1" />
+      <stop offset="100%" style="stop-color:#0d1117;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  <circle cx="960" cy="540" r="600" fill="url(#grad)"/>
+  
+  <!-- Decorative tech circles -->
+  <circle cx="100" cy="100" r="2" fill="#58a6ff" opacity="0.5"/>
+  <circle cx="1820" cy="980" r="2" fill="#58a6ff" opacity="0.5"/>
+  <circle cx="100" cy="980" r="2" fill="#58a6ff" opacity="0.5"/>
+  <circle cx="1820" cy="100" r="2" fill="#58a6ff" opacity="0.5"/>
+</svg>
