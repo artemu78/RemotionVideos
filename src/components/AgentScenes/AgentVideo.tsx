@@ -60,10 +60,10 @@ export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ langua
     const t = TRANSLATIONS[language];
 
     const NODES = {
-        USER: { x: 400, y: 540, color: '#f0f6fc', title: t.user, icon: '👤' },
-        AGENT: { x: 960, y: 540, color: '#e3b341', title: t.agent, icon: '🤖' },
+        USER: { x: 400, y: 800, color: '#f0f6fc', title: t.user, icon: '👤' },
+        AGENT: { x: 960, y: 800, color: '#e3b341', title: t.agent, icon: '🤖' },
         MODEL: { x: 960, y: 250, color: '#79c0ff', title: t.model, icon: '🧠' },
-        MCP: { x: 1520, y: 540, color: '#7ee787', title: t.mcp, icon: '🛠️' },
+        MCP: { x: 1520, y: 800, color: '#7ee787', title: t.mcp, icon: '🛠️' },
     };
 
     // Helper to calculate progress for a flow between startFrame and endFrame
@@ -122,14 +122,14 @@ export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ langua
             
             {/* 1. Discovery */}
             <Flow start={NODES.AGENT} end={NODES.MCP} color={NODES.AGENT.color} progress={flowCheckMCP} label={t.listTools} />
-            <XRay x={1240} y={620} code={JSON_SNIPPETS.listTools} progress={flowCheckMCP} direction="right" />
+            <XRay x={1240} y={700} code={JSON_SNIPPETS.listTools} progress={flowCheckMCP} direction="right" />
 
             <Flow start={NODES.MCP} end={NODES.AGENT} color={NODES.MCP.color} progress={flowToolsList} label={t.toolsSpec} />
-            <XRay x={1240} y={620} code={JSON_SNIPPETS.toolsSpec} progress={flowToolsList} direction="left" />
+            <XRay x={1240} y={700} code={JSON_SNIPPETS.toolsSpec} progress={flowToolsList} direction="left" />
 
             {/* 2. User Request (New X-Ray) */}
             <Flow start={NODES.USER} end={NODES.AGENT} color={NODES.USER.color} progress={flowUserReq} label={t.checkWeather} />
-            <XRay x={680} y={620} code={JSON_SNIPPETS.userReq} progress={flowUserReq} direction="right" />
+            <XRay x={680} y={700} code={JSON_SNIPPETS.userReq} progress={flowUserReq} direction="right" />
 
             {/* 3. Context to Model */}
             <Flow start={NODES.AGENT} end={NODES.MODEL} color={NODES.AGENT.color} progress={flowContext} label={t.msgHistoryTools} />
@@ -139,11 +139,11 @@ export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ langua
 
             {/* 5. Execution */}
             <Flow start={NODES.AGENT} end={NODES.MCP} color={NODES.AGENT.color} progress={flowExec} label={t.execWeather} />
-            <XRay x={1240} y={620} code={JSON_SNIPPETS.exec} progress={flowExec} direction="right" />
+            <XRay x={1240} y={700} code={JSON_SNIPPETS.exec} progress={flowExec} direction="right" />
 
             {/* 6. Result */}
             <Flow start={NODES.MCP} end={NODES.AGENT} color={NODES.MCP.color} progress={flowResult} label={t.resultWeather} />
-            <XRay x={1240} y={620} code={JSON_SNIPPETS.result} progress={flowResult} direction="left" />
+            <XRay x={1240} y={700} code={JSON_SNIPPETS.result} progress={flowResult} direction="left" />
 
             {/* 7. Update Model */}
             <Flow start={NODES.AGENT} end={NODES.MODEL} color={NODES.AGENT.color} progress={flowUpdate} label={t.resultValue} />

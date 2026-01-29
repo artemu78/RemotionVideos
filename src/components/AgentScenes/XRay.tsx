@@ -27,8 +27,8 @@ export const XRay: React.FC<XRayProps> = ({ x, y, code, progress, direction }) =
             style={{
                 position: 'absolute',
                 left: x,
-                top: y,
-                transform: `translate(-50%, 0) translateX(${slideOffset}px) scale(${scale})`,
+                top: y - 20, // Small gap from the line
+                transform: `translate(-50%, -100%) translateX(${slideOffset}px) scale(${scale})`,
                 opacity,
                 zIndex: 5, // Behind nodes (10) and packets (20)
                 pointerEvents: 'none',
