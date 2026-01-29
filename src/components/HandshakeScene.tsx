@@ -48,19 +48,23 @@ const Message: React.FC<{
   );
 };
 
-export const HandshakeScene: React.FC = () => {
+export const HandshakeScene: React.FC<{
+  msg1Delay: number;
+  msg2Delay: number;
+  msg3Delay: number;
+}> = ({ msg1Delay, msg2Delay, msg3Delay }) => {
   return (
     <AbsoluteFill>
       <h2 style={{ position: 'absolute', top: 50, width: '100%', textAlign: 'center', color: 'white', fontSize: 48 }}>Lifecycle Handshake</h2>
       
       {/* Client Column */}
       <div style={{ position: 'absolute', left: 400, top: 200, bottom: 100, width: 4, backgroundColor: '#79c0ff' }}>
-        <div style={{ position: 'absolute', top: -60, left: -100, width: 200, textAlign: 'center', color: '#79c0ff', fontSize: 32, fontWeight: 'bold' }}>Client</div>
+        <div style={{ position: 'absolute', top: -60, left: -100, width: 200, textAlign: 'center', color: '#79c0ff', fontSize: 32, fontWeight: 'bold' }}>MCP Client</div>
       </div>
 
       {/* Server Column */}
       <div style={{ position: 'absolute', right: 400, top: 200, bottom: 100, width: 4, backgroundColor: '#7ee787' }}>
-        <div style={{ position: 'absolute', top: -60, right: -100, width: 200, textAlign: 'center', color: '#7ee787', fontSize: 32, fontWeight: 'bold' }}>Server</div>
+        <div style={{ position: 'absolute', top: -60, right: -100, width: 200, textAlign: 'center', color: '#7ee787', fontSize: 32, fontWeight: 'bold' }}>MCP Server</div>
       </div>
 
       {/* Messages */}
@@ -68,21 +72,21 @@ export const HandshakeScene: React.FC = () => {
         title="initialize" 
         description="Привет! Давай договоримся: я использую протокол v1.0, вот мои возможности (capabilities)." 
         direction="right" 
-        startTime={30} 
+        startTime={msg1Delay} 
         y={300} 
       />
       <Message 
         title="result" 
         description="Принято! Я тоже на v1.0. А вот мои инструменты, ресурсы и промпты, которые ты можешь использовать." 
         direction="left" 
-        startTime={90} 
+        startTime={msg2Delay} 
         y={480} 
       />
       <Message 
         title="initialized" 
         description="Отлично, связь установлена. Начинаю работу с твоими данными!" 
         direction="right" 
-        startTime={150} 
+        startTime={msg3Delay} 
         y={660} 
       />
 

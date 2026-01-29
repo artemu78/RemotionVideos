@@ -89,7 +89,7 @@ const Connection: React.FC<{ startX: number; endX: number; y: number; label: str
                     width: '100%',
                     textAlign: 'center',
                     color: '#8b949e',
-                    fontSize: 24,
+                    fontSize: 40,
                     fontFamily: 'JetBrains Mono'
                 }}>{label}</div>
             </div>
@@ -97,7 +97,11 @@ const Connection: React.FC<{ startX: number; endX: number; y: number; label: str
     )
 }
 
-export const ArchitectureScene: React.FC = () => {
+export const ArchitectureScene: React.FC<{
+  clientDelay: number;
+  serverDelay: number;
+  connectionDelay: number;
+}> = ({ clientDelay, serverDelay, connectionDelay }) => {
   return (
     <AbsoluteFill>
         <h2 style={{ position: 'absolute', top: 50, width: '100%', textAlign: 'center', color: 'white', fontSize: 48 }}>Компоненты (Components)</h2>
@@ -110,7 +114,7 @@ export const ArchitectureScene: React.FC = () => {
             color="#79c0ff" 
             x={250} 
             y={350} 
-            delay={0} 
+            delay={clientDelay} 
         />
 
         {/* MCP Server */}
@@ -121,11 +125,11 @@ export const ArchitectureScene: React.FC = () => {
             color="#7ee787" 
             x={1170} 
             y={350} 
-            delay={50} 
+            delay={serverDelay} 
         />
 
         {/* Connection: Starts at Client Right (250 + 500 = 750) -> Ends at Server Left (1170) */}
-        <Connection startX={750} endX={1170} y={525} label="Transport (STDIO/HTTP)" delay={80} />
+        <Connection startX={750} endX={1170} y={525} label="Transport (STDIO/HTTP)" delay={connectionDelay} />
 
     </AbsoluteFill>
   );

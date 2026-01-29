@@ -1,19 +1,22 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Sequence } from 'remotion';
 
-export const ResourcesDetailScene: React.FC = () => {
+export const ResourcesDetailScene: React.FC<{
+  defDelay: number;
+  contentDelay: number;
+}> = ({ defDelay, contentDelay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   // Animations
   const headerOpacity = interpolate(frame, [0, 20], [0, 1]);
   
-  const defSlide = spring({ frame: frame - 20, fps, config: { damping: 15 } });
+  const defSlide = spring({ frame: frame - defDelay, fps, config: { damping: 15 } });
   const defY = interpolate(defSlide, [0, 1], [50, 0]);
-  const defOpacity = interpolate(frame, [20, 40], [0, 1]);
+  const defOpacity = interpolate(frame, [defDelay, defDelay + 20], [0, 1]);
 
-  const contentSlide = spring({ frame: frame - 60, fps, config: { damping: 15 } });
+  const contentSlide = spring({ frame: frame - contentDelay, fps, config: { damping: 15 } });
   const contentY = interpolate(contentSlide, [0, 1], [50, 0]);
-  const contentOpacity = interpolate(frame, [60, 80], [0, 1]);
+  const contentOpacity = interpolate(frame, [contentDelay, contentDelay + 20], [0, 1]);
 
   return (
     <AbsoluteFill style={{ padding: 60 }}>

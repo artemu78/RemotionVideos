@@ -1,19 +1,22 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 
-export const PromptsDetailScene: React.FC = () => {
+export const PromptsDetailScene: React.FC<{
+  defDelay: number;
+  renderDelay: number;
+}> = ({ defDelay, renderDelay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   // Animations
   const headerOpacity = interpolate(frame, [0, 20], [0, 1]);
   
-  const defSlide = spring({ frame: frame - 20, fps, config: { damping: 15 } });
+  const defSlide = spring({ frame: frame - defDelay, fps, config: { damping: 15 } });
   const defY = interpolate(defSlide, [0, 1], [50, 0]);
-  const defOpacity = interpolate(frame, [20, 40], [0, 1]);
+  const defOpacity = interpolate(frame, [defDelay, defDelay + 20], [0, 1]);
 
-  const renderSlide = spring({ frame: frame - 60, fps, config: { damping: 15 } });
+  const renderSlide = spring({ frame: frame - renderDelay, fps, config: { damping: 15 } });
   const renderY = interpolate(renderSlide, [0, 1], [50, 0]);
-  const renderOpacity = interpolate(frame, [60, 80], [0, 1]);
+  const renderOpacity = interpolate(frame, [renderDelay, renderDelay + 20], [0, 1]);
 
   return (
     <AbsoluteFill style={{ padding: 60 }}>

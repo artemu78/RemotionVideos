@@ -7,17 +7,6 @@ const HighlightBox: React.FC<{
   isVisible: boolean;
   color: string;
 }> = ({ top, height, text, isVisible, color }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  // Smooth fade in/out based on isVisible prop
-  // We can't easily use spring transitions based on boolean in simple function component without state,
-  // but we can assume the parent controls the mounting or we just control opacity based on the boolean for simplicity.
-  // Ideally, we map frame ranges in parent. Here we just take opacity 0 or 1 for simplicity or simple CSS transition if we could.
-  // For Remotion, let's just use simple opacity transition if we want, but "isVisible" switch is enough for hard cuts, 
-  // or we can animate 'scale' in parent. 
-  // Let's pass 'progress' (0 to 1) instead of boolean for better control.
-  
   return (
     <div style={{
         position: 'absolute',
@@ -66,7 +55,11 @@ const HighlightBox: React.FC<{
   );
 };
 
-export const ToolsDetailScene: React.FC = () => {
+export const ToolsDetailScene: React.FC<{
+  nameDelay: number;
+  descDelay: number;
+  schemaDelay: number;
+}> = ({ nameDelay, descDelay, schemaDelay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -79,18 +72,14 @@ export const ToolsDetailScene: React.FC = () => {
   const codePadding = 40;
 
   // Highlight Logic
-  // 1. Name: Frame 80 - 150
-  // 2. Desc: Frame 150 - 220
-  // 3. Schema: Frame 220 - 300
-  
-  const showName = frame >= 80 && frame < 150;
-  const showDesc = frame >= 150 && frame < 220;
-  const showSchema = frame >= 220;
+  const showName = frame >= nameDelay && frame < descDelay;
+  const showDesc = frame >= descDelay && frame < schemaDelay;
+  const showSchema = frame >= schemaDelay;
 
   // Calculate opacities for smoother transitions
-  const nameOpacity = interpolate(frame, [80, 90, 140, 150], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
-  const descOpacity = interpolate(frame, [150, 160, 210, 220], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
-  const schemaOpacity = interpolate(frame, [220, 230], [0, 1], { extrapolateRight: 'clamp' });
+  const nameOpacity = interpolate(frame, [nameDelay, nameDelay + 10, descDelay - 10, descDelay], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
+  const descOpacity = interpolate(frame, [descDelay, descDelay + 10, schemaDelay - 10, schemaDelay], [0, 1, 1, 0], { extrapolateRight: 'clamp' });
+  const schemaOpacity = interpolate(frame, [schemaDelay, schemaDelay + 10], [0, 1], { extrapolateRight: 'clamp' });
 
 
   const codeLines = [

@@ -39,16 +39,14 @@ const Card: React.FC<{
   examples: string[];
   icon: string;
   color: string;
-  index: number;
+  delay: number;
   examplesStartDelay: number;
-}> = ({ title, desc, examples, icon, color, index, examplesStartDelay }) => {
+}> = ({ title, desc, examples, icon, color, delay, examplesStartDelay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
-  const cardEntranceDelay = index * 20;
   
   const spr = spring({
-    frame: frame - cardEntranceDelay,
+    frame: frame - delay,
     fps,
     config: { damping: 14 },
   });
@@ -59,7 +57,7 @@ const Card: React.FC<{
     <div
       style={{
         width: 550,
-        height: 650,
+        height: 750,
         backgroundColor: '#161b22',
         borderTop: `8px solid ${color}`,
         borderRadius: 24,
@@ -89,7 +87,7 @@ const Card: React.FC<{
           flexDirection: 'column',
           gap: 16
       }}>
-          <div style={{ fontSize: 18, color: color, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Detailed Examples</div>
+          <div style={{ fontSize: 18, color: color, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Например</div>
           {examples.map((ex, i) => (
               <ExampleLine 
                 key={i} 
@@ -103,9 +101,13 @@ const Card: React.FC<{
   );
 };
 
-export const PrimitivesScene: React.FC = () => {
-  const examplesStartFrame = 90; // Start animations after cards have appeared
-  const durationPerCard = 50; // Total animation time for one card's examples
+export const PrimitivesScene: React.FC<{
+  card1Delay: number;
+  card2Delay: number;
+  card3Delay: number;
+  examplesDelay: number;
+}> = ({ card1Delay, card2Delay, card3Delay, examplesDelay }) => {
+  const durationPerCard = 50; 
 
   return (
     <AbsoluteFill>
@@ -120,7 +122,6 @@ export const PrimitivesScene: React.FC = () => {
           marginTop: 40
       }}>
           <Card 
-            index={0} 
             title="Tools" 
             desc="Функции для активных действий и вычислений." 
             examples={[
@@ -129,10 +130,10 @@ export const PrimitivesScene: React.FC = () => {
             ]}
             icon="🛠️" 
             color="#d29922" 
-            examplesStartDelay={examplesStartFrame}
+            delay={card1Delay}
+            examplesStartDelay={examplesDelay}
           />
           <Card 
-            index={1} 
             title="Resources" 
             desc="Чтение контекста и данных (Read-only)." 
             examples={[
@@ -141,10 +142,10 @@ export const PrimitivesScene: React.FC = () => {
             ]}
             icon="📦" 
             color="#a371f7" 
-            examplesStartDelay={examplesStartFrame + durationPerCard}
+            delay={card2Delay}
+            examplesStartDelay={examplesDelay + durationPerCard}
           />
           <Card 
-            index={2} 
             title="Prompts" 
             desc="Готовые шаблоны запросов для модели." 
             examples={[
@@ -153,7 +154,8 @@ export const PrimitivesScene: React.FC = () => {
             ]}
             icon="💬" 
             color="#db6d28" 
-            examplesStartDelay={examplesStartFrame + durationPerCard * 2}
+            delay={card3Delay}
+            examplesStartDelay={examplesDelay + durationPerCard * 2}
           />
       </div>
     </AbsoluteFill>
