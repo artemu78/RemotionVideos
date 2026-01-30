@@ -49,7 +49,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="AgentMentalModel"
         component={AgentMentalModel}
-        durationInFrames={900} // 30 seconds buffer
+        durationInFrames={1300} // ~43 seconds
         fps={30}
         width={1920}
         height={1080}
