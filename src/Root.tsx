@@ -1,11 +1,31 @@
 import { Composition } from 'remotion';
 import { McpArchitectureVideo, mySchema } from './Video';
-import { AgentMentalModel, agentSchema } from './components/AgentScenes/AgentVideo';
+import {
+  AgentMentalModel,
+  agentSchema,
+} from './components/AgentScenes/AgentVideo';
+import {
+  ContextWindowVideo,
+  contextWindowSchema,
+} from './components/ContextWindow/ContextWindowVideo';
+import {
+  PromptInjectionVideo,
+  promptInjectionSchema,
+} from './components/PromptInjection/PromptInjectionVideo';
+import { AgentHarnessVideo } from './components/AgentHarness/AgentHarnessVideo';
 import './style.css';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="AgentHarness"
+        component={AgentHarnessVideo}
+        durationInFrames={740} // ~24.6 seconds
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="McpArchitecture"
         component={McpArchitectureVideo}
@@ -56,6 +76,49 @@ export const RemotionRoot: React.FC = () => {
         schema={agentSchema}
         defaultProps={{
           language: 'en',
+          durationDiscoveryReq: 100,
+          durationDiscoveryRes: 100,
+          durationReadyState: 80,
+          durationUserReq: 100,
+          durationReasoningReq: 80,
+          durationReasoningRes: 80,
+          durationExecReq: 80,
+          durationExecRes: 80,
+          durationResolveReq: 80,
+          durationResolveThink: 60,
+          durationResolveRes: 60,
+        }}
+      />
+      <Composition
+        id="ContextWindow"
+        component={ContextWindowVideo}
+        durationInFrames={800} // ~27 seconds
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={contextWindowSchema}
+        defaultProps={{
+          language: 'ru' as const,
+          durationTurn1: 200,
+          durationTurn2: 150,
+          durationTurn3: 150,
+        }}
+      />
+      <Composition
+        id="PromptInjection"
+        component={PromptInjectionVideo}
+        durationInFrames={1100} // ~37 seconds
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={promptInjectionSchema}
+        defaultProps={{
+          language: 'ru' as const,
+          durationIntro: 90,
+          durationScene1: 200,
+          durationScene2: 200,
+          durationScene3: 500,
+          durationOutro: 100,
         }}
       />
     </>

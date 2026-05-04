@@ -36,7 +36,7 @@ const Box: React.FC<{
         top: y,
         width: 500, // Enlarged width
         height: 350, // Enlarged height
-        backgroundColor: '#161b22',
+
         border: `4px solid ${color}`,
         borderRadius: 24,
         display: 'flex',

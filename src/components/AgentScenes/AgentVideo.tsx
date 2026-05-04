@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate, useVideoConfig } from 'remotion';
 import { z } from 'zod';
+import { fontFamily } from '../../utils/font';
 import { Node } from './Node';
 import { Flow } from './Flow';
 import { XRay } from './XRay';
@@ -8,8 +9,20 @@ import { StepIndicator } from './StepIndicator';
 import { TypingIndicator } from './TypingIndicator';
 import { InteractionDetail } from './InteractionDetail';
 
+
 export const agentSchema = z.object({
   language: z.enum(['en', 'ru']),
+  durationDiscoveryReq: z.number().default(100),
+  durationDiscoveryRes: z.number().default(100),
+  durationReadyState: z.number().default(80),
+  durationUserReq: z.number().default(100),
+  durationReasoningReq: z.number().default(80),
+  durationReasoningRes: z.number().default(80),
+  durationExecReq: z.number().default(80),
+  durationExecRes: z.number().default(80),
+  durationResolveReq: z.number().default(80),
+  durationResolveThink: z.number().default(60),
+  durationResolveRes: z.number().default(60),
 });
 
 const TRANSLATIONS = {
@@ -54,7 +67,7 @@ const TRANSLATIONS = {
     listTools: 'Список инструм.?',
     toolsSpec: 'Спецификация',
     checkWeather: 'Поиск секретов',
-    msgHistoryTools: 'Сообщ + История',
+    msgHistoryTools: 'Сообщ + История + Инструменты',
     callWeather: 'Вызов: scan_secrets()',
     execWeather: 'Вып.: scan_secrets',
     resultWeather: 'Найден AWS ключ',
@@ -85,7 +98,20 @@ const JSON_SNIPPETS = {
     result: `{\n  "result": {\n    "content": [{\n      "type": "text",\n      "text": "CRITICAL: AWS Key found"\n    }]\n  }\n}`
 };
 
-export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ language }) => {
+export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ 
+    language = 'en',
+    durationDiscoveryReq = 100,
+    durationDiscoveryRes = 100,
+    durationReadyState = 80,
+    durationUserReq = 100,
+    durationReasoningReq = 80,
+    durationReasoningRes = 80,
+    durationExecReq = 80,
+    durationExecRes = 80,
+    durationResolveReq = 80,
+    durationResolveThink = 60,
+    durationResolveRes = 60
+}) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const t = TRANSLATIONS[language];
@@ -106,66 +132,104 @@ export const AgentMentalModel: React.FC<z.infer<typeof agentSchema>> = ({ langua
         });
     };
 
-    // --- Timeline (Slower) ---
-    // Total Duration target: ~1300 frames (43s)
-    
-    // Step 1: Discovery (Even slower to be readable)
-    const flowCheckMCP = getProgress(70, 100);   // Agent -> MCP (Slower)
-    const flowToolsList = getProgress(190, 100); // MCP -> Agent (Slower)
-    
-    // Ready State (Pause: 320 - 400)
-    const readyStateOpacity = interpolate(frame, [320, 330, 390, 400], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-    
-    // Typing Indicator (Frames 330 - 410)
-    const typingOpacity = interpolate(frame, [330, 345, 400, 410], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+    // --- Dynamic Timeline Calculation ---
+    let currentTime = 70; // Initial delay
+    const GAP = 20; // Standard gap between interactions
 
-    // Step 2: Request (410 - 510)
-    const flowUserReq = getProgress(410, 100); // User -> Agent
+    // Step 1: Discovery
+    const startDiscoveryReq = currentTime;
+    const flowCheckMCP = getProgress(startDiscoveryReq, durationDiscoveryReq);
+    currentTime += durationDiscoveryReq + GAP;
 
-    // Step 3: Reasoning (520 - 700)
-    const flowContext = getProgress(520, 80); // Agent -> Model
-    const flowToolCall = getProgress(620, 80); // Model -> Agent
+    const startDiscoveryRes = currentTime;
+    const flowToolsList = getProgress(startDiscoveryRes, durationDiscoveryRes);
+    currentTime += durationDiscoveryRes + GAP;
 
-    // Step 4: Execution (720 - 900)
-    const flowExec = getProgress(720, 80); // Agent -> MCP
-    const flowResult = getProgress(820, 80); // MCP -> Agent
+    // Ready State
+    const startReadyState = currentTime;
+    const endReadyState = startReadyState + durationReadyState;
+    const readyStateOpacity = interpolate(
+        frame, 
+        [startReadyState, startReadyState + 10, endReadyState - 10, endReadyState], 
+        [0, 1, 1, 0], 
+        { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    );
+    // Typing Indicator syncs with Ready State but slightly offset
+    const typingOpacity = interpolate(
+        frame, 
+        [startReadyState + 10, startReadyState + 25, endReadyState, endReadyState + 10], 
+        [0, 1, 1, 0], 
+        { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    );
+    currentTime += durationReadyState + 10; // Small overlap/transition
 
-    // Step 5: Resolution (920 - 1200)
-    const flowUpdate = getProgress(920, 80); // Agent -> Model
-    const flowAnswerRaw = getProgress(1020, 60); // Model -> Agent
-    const flowDeliver = getProgress(1100, 60); // Agent -> User
+    // Step 2: Request
+    const startUserReq = currentTime;
+    const flowUserReq = getProgress(startUserReq, durationUserReq);
+    currentTime += durationUserReq + GAP;
+
+    // Step 3: Reasoning
+    const startReasoningReq = currentTime;
+    const flowContext = getProgress(startReasoningReq, durationReasoningReq);
+    currentTime += durationReasoningReq + GAP;
+
+    const startReasoningRes = currentTime;
+    const flowToolCall = getProgress(startReasoningRes, durationReasoningRes);
+    currentTime += durationReasoningRes + GAP;
+
+    // Step 4: Execution
+    const startExecReq = currentTime;
+    const flowExec = getProgress(startExecReq, durationExecReq);
+    currentTime += durationExecReq + GAP;
+
+    const startExecRes = currentTime;
+    const flowResult = getProgress(startExecRes, durationExecRes);
+    currentTime += durationExecRes + GAP;
+
+    // Step 5: Resolution
+    const startResolveReq = currentTime;
+    const flowUpdate = getProgress(startResolveReq, durationResolveReq);
+    currentTime += durationResolveReq + GAP;
+
+    const startResolveThink = currentTime;
+    const flowAnswerRaw = getProgress(startResolveThink, durationResolveThink);
+    currentTime += durationResolveThink + GAP;
+
+    const startResolveRes = currentTime;
+    const flowDeliver = getProgress(startResolveRes, durationResolveRes);
+    // End time calculation ends here
 
     // Determine current step index
     let currentStepIndex = -1;
-    if (frame >= 60 && frame < 300) currentStepIndex = 0; // Discovery
-    else if (frame >= 410 && frame < 515) currentStepIndex = 1; // Request
-    else if (frame >= 520 && frame < 710) currentStepIndex = 2; // Reasoning
-    else if (frame >= 720 && frame < 910) currentStepIndex = 3; // Execution
-    else if (frame >= 920) currentStepIndex = 4; // Resolution
+    if (frame >= 60 && frame < startReadyState) currentStepIndex = 0; // Discovery
+    else if (frame >= startUserReq && frame < startReasoningReq) currentStepIndex = 1; // Request
+    else if (frame >= startReasoningReq && frame < startExecReq) currentStepIndex = 2; // Reasoning
+    else if (frame >= startExecReq && frame < startResolveReq) currentStepIndex = 3; // Execution
+    else if (frame >= startResolveReq) currentStepIndex = 4; // Resolution
 
     // Determine Interaction Text
     let interactionText = "";
-    if (frame >= 70 && frame < 170) interactionText = t.interactions.discovery_req;
-    else if (frame >= 190 && frame < 300) interactionText = t.interactions.discovery_res;
-    else if (frame >= 410 && frame < 510) interactionText = t.interactions.user_req;
-    else if (frame >= 520 && frame < 600) interactionText = t.interactions.reasoning_req;
-    else if (frame >= 620 && frame < 700) interactionText = t.interactions.reasoning_res;
-    else if (frame >= 720 && frame < 800) interactionText = t.interactions.exec_req;
-    else if (frame >= 820 && frame < 900) interactionText = t.interactions.exec_res;
-    else if (frame >= 920 && frame < 1000) interactionText = t.interactions.resolve_req;
-    else if (frame >= 1020 && frame < 1080) interactionText = t.interactions.resolve_think;
-    else if (frame >= 1100) interactionText = t.interactions.resolve_res;
+    if (frame >= startDiscoveryReq && frame < startDiscoveryReq + durationDiscoveryReq + GAP) interactionText = t.interactions.discovery_req;
+    else if (frame >= startDiscoveryRes && frame < startDiscoveryRes + durationDiscoveryRes + GAP) interactionText = t.interactions.discovery_res;
+    else if (frame >= startUserReq && frame < startUserReq + durationUserReq + GAP) interactionText = t.interactions.user_req;
+    else if (frame >= startReasoningReq && frame < startReasoningReq + durationReasoningReq + GAP) interactionText = t.interactions.reasoning_req;
+    else if (frame >= startReasoningRes && frame < startReasoningRes + durationReasoningRes + GAP) interactionText = t.interactions.reasoning_res;
+    else if (frame >= startExecReq && frame < startExecReq + durationExecReq + GAP) interactionText = t.interactions.exec_req;
+    else if (frame >= startExecRes && frame < startExecRes + durationExecRes + GAP) interactionText = t.interactions.exec_res;
+    else if (frame >= startResolveReq && frame < startResolveReq + durationResolveReq + GAP) interactionText = t.interactions.resolve_req;
+    else if (frame >= startResolveThink && frame < startResolveThink + durationResolveThink + GAP) interactionText = t.interactions.resolve_think;
+    else if (frame >= startResolveRes) interactionText = t.interactions.resolve_res;
 
     return (
-        <AbsoluteFill style={{ backgroundColor: '#0d1117' }}>
+        <AbsoluteFill style={{ backgroundColor: 'transparent' }} data-testid="agent-video">
             {/* Title */}
             <div style={{ position: 'absolute', top: 50, left: 600, width: '1120px', textAlign: 'center', opacity: interpolate(frame, [0, 30], [0, 1]) }}>
-                <h1 style={{ color: 'white', fontSize: 60, fontFamily: 'Inter', margin: 0 }}>{t.title}</h1>
+                <h1 style={{ color: 'white', fontSize: 60, fontFamily, margin: 0 }}>{t.title}</h1>
                 <p style={{ color: '#8b949e', fontSize: 30, marginTop: 10 }}>{t.subtitle}</p>
             </div>
 
             {/* Step Indicator (Left side) */}
-            <StepIndicator steps={t.steps} currentStepIndex={currentStepIndex} />
+            <StepIndicator steps={t.steps} currentStepIndex={currentStepIndex} fontFamily={fontFamily} />
 
             {/* Interaction Detail Box */}
             <InteractionDetail 

@@ -86,7 +86,7 @@ export const McpArchitectureVideo: React.FC<z.infer<typeof mySchema>> = ({
   const d7 = parseTimeToFrames(durationSeq7, fps);
 
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ backgroundColor: '#0d1117' }}>
       <Sequence from={0} durationInFrames={d1}>
         <TitleScene 
           title={titleText} 
